@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Complaint System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', sans-serif; background: #eef0fb; color: #1a1a2e; min-height: 100vh; }
+
+    /* NAVBAR */
+    .navbar {
+      background: linear-gradient(135deg, #1a1a2e 0%, #2d2b55 100%);
+      padding: 18px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .navbar-brand { font-size: 22px; font-weight: 700; color: white; }
+    .navbar-brand span { color: #ff6b6b; }
+    .navbar-tag { background: rgba(255,107,107,0.2); color: #ff9a9a; font-size: 12px; padding: 5px 14px; border-radius: 20px; font-weight: 500; border: 1px solid rgba(255,107,107,0.3); }
+
+    /* PAGE */
+    .page { max-width: 780px; margin: 0 auto; padding: 36px 20px 60px; }
+    .page-title { font-size: 26px; font-weight: 700; margin-bottom: 6px; color: #1a1a2e; }
+    .page-sub { font-size: 14px; color: #666; margin-bottom: 30px; line-height: 1.6; }
+
+    /* STATS */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+    .stat { border-radius: 18px; padding: 22px 18px; text-align: center; color: white; }
+    .stat-total  { background: linear-gradient(135deg, #667eea, #764ba2); }
+    .stat-high   { background: linear-gradient(135deg, #f7797d, #c0392b); }
+    .stat-medium { background: linear-gradient(135deg, #f9a825, #e65100); }
+    .stat-num   { font-size: 34px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+    .stat-label { font-size: 13px; opacity: 0.9; }
+
+    /* CARD */
+    .card { background: #dde3f8; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(0,0,0,0.07); margin-bottom: 24px; }
+    .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 2px solid rgba(0,0,0,0.07); }
+    .card-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+    .card-title { font-size: 18px; font-weight: 600; color: #1a1a2e; }
+
+    /* FORM */
+    .form-row { margin-bottom: 18px; }
+    .form-label { display: block; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 8px; }
+    .form-label span { color: #e63e3e; }
+    input[type="text"], textarea, select {
+      width: 100%; padding: 13px 16px;
+      border: 2px solid #c5cdf0; border-radius: 12px;
+      font-family: 'Poppins', sans-serif; font-size: 14px; color: #1a1a2e;
+      background: #eef0fb; outline: none; transition: border-color 0.2s, background 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: #667eea; background: #e8ecff; }
+    textarea { min-height: 110px; resize: none; }
+
+    .btn-submit {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white; border: none; border-radius: 14px;
+      font-family: 'Poppins', sans-serif; font-size: 16px; font-weight: 600;
+      cursor: pointer; transition: opacity 0.2s, transform 0.1s; margin-top: 4px;
+    }
+    .btn-submit:hover { opacity: 0.92; }
+    .btn-submit:active { transform: scale(0.98); }
+
+    /* RESULT */
+    .result-box { display: none; margin-top: 18px; border-radius: 14px; padding: 18px 20px; border: 2px solid; }
+    .result-box.show { display: flex; align-items: center; gap: 14px; }
+    .result-box.HIGH   { background: #ffe8e8; border-color: #ffb3b3; }
+    .result-box.MEDIUM { background: #fff6dc; border-color: #ffd980; }
+    .result-box.LOW    { background: #dff7ec; border-color: #a3e6c3; }
+    .result-emoji { font-size: 32px; }
+    .result-priority { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+    .HIGH   .result-priority { color: #c92a2a; }
+    .MEDIUM .result-priority { color: #b06000; }
+    .LOW    .result-priority { color: #1a9c5b; }
+    .result-msg { font-size: 13px; color: #555; }
+
+    /* HOW IT WORKS */
+    .steps { display: flex; flex-direction: column; gap: 12px; }
+    .step { display: flex; align-items: flex-start; gap: 14px; padding: 16px; border-radius: 14px; }
+    .step:nth-child(1) { background: #fde8e8; }
+    .step:nth-child(2) { background: #e8ecff; }
+    .step:nth-child(3) { background: #dff7ec; }
+    .step:nth-child(4) { background: #fff6dc; }
+    .step-num { min-width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: white; flex-shrink: 0; }
+    .step:nth-child(1) .step-num { background: #e63e3e; }
+    .step:nth-child(2) .step-num { background: #667eea; }
+    .step:nth-child(3) .step-num { background: #27ae60; }
+    .step:nth-child(4) .step-num { background: #f5a623; }
+    .step-title { font-size: 14px; font-weight: 600; margin-bottom: 3px; color: #1a1a2e; }
+    .step-desc  { font-size: 13px; color: #666; line-height: 1.6; }
+
+    /* PRIORITY GUIDE */
+    .legend { display: flex; flex-direction: column; gap: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 14px; border: 2px solid; }
+    .legend-item.HIGH   { background: #ffe8e8; border-color: #ffcccc; }
+    .legend-item.MEDIUM { background: #fff6dc; border-color: #ffe599; }
+    .legend-item.LOW    { background: #dff7ec; border-color: #b3ecd4; }
+    .legend-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+    .HIGH   .legend-dot { background: #e63e3e; box-shadow: 0 0 8px rgba(230,62,62,0.4); }
+    .MEDIUM .legend-dot { background: #f5a623; box-shadow: 0 0 8px rgba(245,166,35,0.4); }
+    .LOW    .legend-dot { background: #27ae60; box-shadow: 0 0 8px rgba(39,174,96,0.4); }
+    .legend-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .HIGH   .legend-name { color: #c92a2a; }
+    .MEDIUM .legend-name { color: #b06000; }
+    .LOW    .legend-name { color: #1a9c5b; }
+    .legend-keywords { font-size: 12px; color: #777; line-height: 1.5; }
+
+    /* COMPLAINTS */
+    .filter-row { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .filter-btn { padding: 7px 18px; border-radius: 20px; border: 2px solid #c5cdf0; background: #eef0fb; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 500; color: #667eea; cursor: pointer; transition: all 0.2s; }
+    .filter-btn.active, .filter-btn:hover { border-color: #667eea; background: #667eea; color: white; }
+
+    .complaint-item { display: flex; gap: 14px; padding: 16px; border-radius: 14px; margin-bottom: 12px; border: 2px solid; animation: slideIn 0.3s ease; }
+    .complaint-item.HIGH   { background: #ffe8e8; border-color: #ffcccc; }
+    .complaint-item.MEDIUM { background: #fff6dc; border-color: #ffe599; }
+    .complaint-item.LOW    { background: #dff7ec; border-color: #b3ecd4; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .c-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+    .c-HIGH { background: #e63e3e; } .c-MEDIUM { background: #f5a623; } .c-LOW { background: #27ae60; }
+
+    .c-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; color: #1a1a2e; }
+    .c-desc  { font-size: 13px; color: #666; margin-bottom: 8px; line-height: 1.5; }
+    .c-meta  { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .c-pill { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+    .pill-HIGH   { background: #ffcccc; color: #c92a2a; }
+    .pill-MEDIUM { background: #ffe599; color: #b06000; }
+    .pill-LOW    { background: #b3ecd4; color: #1a7a45; }
+    .c-time { font-size: 12px; color: #888; }
+
+    .empty-state { text-align: center; padding: 40px 0; color: #aaa; }
+    .empty-state .e-icon { font-size: 40px; margin-bottom: 10px; }
+    .empty-state .e-text { font-size: 14px; }
+
+    footer { text-align: center; font-size: 13px; color: #888; padding-top: 12px; }
+    footer b { color: #667eea; }
+
+    @media (max-width: 500px) {
+      .stats { grid-template-columns: 1fr 1fr; }
+      .stats .stat:last-child { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="navbar">
+    <div class="navbar-brand">🚨 Complaint<span>AI</span></div>
+    <div class="navbar-tag">Smart System</div>
+  </div>
+
+  <div class="page">
+
+    <div class="page-title">Smart Complaint System</div>
+    <div class="page-sub">Submit a complaint below — the system will automatically decide if it is <strong>High</strong>, <strong>Medium</strong> or <strong>Low</strong> priority using keyword analysis.</div>
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat stat-total">
+        <div class="stat-num" id="total-count">0</div>
+        <div class="stat-label">Total Complaints</div>
+      </div>
+      <div class="stat stat-high">
+        <div class="stat-num" id="high-count">0</div>
+        <div class="stat-label">🔴 High Priority</div>
+      </div>
+      <div class="stat stat-medium">
+        <div class="stat-num" id="medium-count">0</div>
+        <div class="stat-label">🟡 Medium Priority</div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#ffe8e8;">📝</div>
+        <div class="card-title">Submit a New Complaint</div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Complaint Title <span>*</span></label>
+        <input type="text" id="title" placeholder="e.g. Fire alarm not working in Block B" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Category</label>
+        <select id="category">
+          <option value="">-- Select a category --</option>
+          <option>Safety &amp; Security</option>
+          <option>Infrastructure</option>
+          <option>Connectivity / WiFi</option>
+          <option>Water / Electricity</option>
+          <option>Sanitation</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Description <span>*</span></label>
+        <textarea id="desc" placeholder="Explain the problem clearly. The more detail you give, the better the system understands the urgency."></textarea>
+      </div>
+      <button class="btn-submit" onclick="submitComplaint()">⚡ Analyze &amp; Submit Complaint</button>
+      <div class="result-box" id="result-box">
+        <div class="result-emoji" id="result-emoji">🚨</div>
+        <div>
+          <div class="result-priority" id="result-priority">HIGH PRIORITY</div>
+          <div class="result-msg" id="result-msg">Requires immediate attention!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#e8ecff;">⚙️</div>
+        <div class="card-title">How Does This Work?</div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">You fill in the complaint form</div>
+            <div class="step-desc">Enter a title and a short description explaining what the problem is.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">The system reads your complaint</div>
+            <div class="step-desc">A serverless backend function checks for important keywords like "fire", "wifi", "water" etc.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">Priority is assigned automatically</div>
+            <div class="step-desc">Based on the keywords, the system decides if your complaint is High, Medium or Low priority.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-title">Saved in the database</div>
+            <div class="step-desc">Your complaint is stored in the database so it can be viewed and tracked anytime.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRIORITY GUIDE -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#fff6dc;">🎯</div>
+        <div class="card-title">Priority Level Guide</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item HIGH">
+          <div class="legend-dot"></div>
+          <div>
+            <div class="legend-name">🔴 HIGH — Immediate Action Needed</div>
+            <div class="legend-keywords">Keywords: fire, injury, danger, emergency, accident, threat, unsafe, violence, crime</div>
+          </div>
+        </div>
+        <div class="legend-item MEDIUM">
+          <div class="legend-dot"></div>
+          <div>
+            <div class="legend-name">🟡 MEDIUM — Fix Within 24 Hours</div>
+            <div class="legend-keywords">Keywords: wifi, water, electricity, repair, broken, internet, power, leak, maintenance</div>
+          </div>
+        </div>
+        <div class="legend-item LOW">
+          <div class="legend-dot"></div>
+          <div>
+            <div class="legend-name">🟢 LOW — Will Be Addressed Soon</div>
+            <div class="legend-keywords">Keywords: suggestion, feedback, improvement, minor, request</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL COMPLAINTS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:#e8ecff;">📋</div>
+        <div class="card-title">All Submitted Complaints</div>
+      </div>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterList('ALL', this)">All</button>
+        <button class="filter-btn" onclick="filterList('HIGH', this)">🔴 High Only</button>
+        <button class="filter-btn" onclick="filterList('MEDIUM', this)">🟡 Medium Only</button>
+        <button class="filter-btn" onclick="filterList('LOW', this)">🟢 Low Only</button>
+      </div>
+      <div id="complaints-list">
+        <div class="empty-state">
+          <div class="e-icon">📭</div>
+          <div class="e-text">No complaints submitted yet. Use the form above!</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Smart Complaint Prioritization System &nbsp;·&nbsp; Built with <b>♥</b></footer>
+  </div>
+
+  <script>
+let complaints = [];
+let activeFilter = 'ALL';
+
+const config = {
+  HIGH:   { emoji: '🚨', msg: 'Requires immediate attention!',    label: 'HIGH PRIORITY' },
+  MEDIUM: { emoji: '⚠️', msg: 'Needs attention within 24 hours.', label: 'MEDIUM PRIORITY' },
+  LOW:    { emoji: '✅', msg: 'Will be addressed in due time.',    label: 'LOW PRIORITY' }
+};
+
+async function submitComplaint() {
+  const title = document.getElementById('title').value.trim();
+  const desc  = document.getElementById('desc').value.trim();
+  const cat   = document.getElementById('category').value || 'General';
+  if (!title || !desc) { alert('Please fill in both Title and Description!'); return; }
+
+  try {
+    // Send complaint to Lambda via API Gateway
+    const res = await fetch("https://l2wnhgowfe.execute-api.ap-south-1.amazonaws.com/complaint", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, description: desc, category: cat })
+    });
+
+    const data = await res.json();
+    const priority = data.priority;
+
+    // Show result box
+    const cfg = config[priority];
+    const box = document.getElementById('result-box');
+    box.className = 'result-box show ' + priority;
+    document.getElementById('result-emoji').innerText    = cfg.emoji;
+    document.getElementById('result-priority').innerText = cfg.label;
+    document.getElementById('result-msg').innerText      = cfg.msg;
+
+    // Store complaint locally for UI rendering
+    complaints.unshift({
+      id: Date.now(),
+      title, desc, cat, priority,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      date: new Date().toLocaleDateString([], { day: 'numeric', month: 'short' })
+    });
+
+    updateStats();
+    render();
+
+    // Clear form fields
+    document.getElementById('title').value    = '';
+    document.getElementById('desc').value     = '';
+    document.getElementById('category').value = '';
+
+  } catch (err) {
+    console.error(err);
+    alert("Error submitting complaint to server.");
+  }
+}
+
+function updateStats() {
+  document.getElementById('total-count').innerText  = complaints.length;
+  document.getElementById('high-count').innerText   = complaints.filter(c => c.priority === 'HIGH').length;
+  document.getElementById('medium-count').innerText = complaints.filter(c => c.priority === 'MEDIUM').length;
+}
+
+function filterList(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function render() {
+  const list = document.getElementById('complaints-list');
+  const data = activeFilter === 'ALL' ? complaints : complaints.filter(c => c.priority === activeFilter);
+
+  if (data.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="e-icon">📭</div><div class="e-text">${complaints.length === 0 ? 'No complaints yet. Use the form above!' : 'No ' + activeFilter.toLowerCase() + ' priority complaints found.'}</div></div>`;
+    return;
+  }
+
+  list.innerHTML = data.map(c => `
+    <div class="complaint-item ${c.priority}">
+      <div class="c-dot c-${c.priority}"></div>
+      <div style="flex:1;">
+        <div class="c-title">${c.title}</div>
+        <div class="c-desc">${c.desc}</div>
+        <div class="c-meta">
+          <span class="c-pill pill-${c.priority}">${c.priority}</span>
+          <span class="c-time">${c.cat} · ${c.date} · ${c.time}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
